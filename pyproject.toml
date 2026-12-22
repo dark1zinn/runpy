@@ -10,10 +10,10 @@ members = ["worker"]
 dev = [
     "build>=1.6.1",
     "hypothesis>=6.168.5",
-    "mypy>=2.4.1",
+    "mypy>=2.5.0",
     "pip-audit>=2.10.1",
     "pytest>=9.0.3",
-    "ruff>=0.17.6",
+    "ruff>=0.17.8",
 ]
 
 [tool.ruff]
