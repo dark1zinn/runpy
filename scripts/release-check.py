@@ -5,12 +5,14 @@ Usage: python3 scripts/release-check.py <tag> [--main-ref REF]
 Accepted tags:
 
 - ``vX.Y.Z``: a stable release;
-- ``vX.Y.Z-dev`` or ``vX.Y.Z-dev.N``: a prerelease of the same base version.
+- ``vX.Y.Z-dev`` or ``vX.Y.Z-dev.N``: a development prerelease of the same
+  base version;
+- ``vX.Y.Z-rc.N``: a release candidate for that version.
 
 Releases are source-only: nothing is published to crates.io or PyPI. The
 root ``pyproject.toml``, ``manager/Cargo.toml``, and ``worker/pyproject.toml``
 must all declare exactly ``X.Y.Z``; prereleases deliberately share that base
-version instead of encoding ``-dev`` in the manifests. The tag must point at
+version instead of encoding the suffix in the manifests. The tag must point at
 a commit reachable from the main branch (default ``origin/main``), though not
 necessarily its tip.
 
@@ -25,7 +27,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-TAG = re.compile(r"^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-dev(\.(0|[1-9]\d*))?)?$")
+TAG = re.compile(
+    r"^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
+    r"(-dev(\.(0|[1-9]\d*))?|-rc\.(0|[1-9]\d*))?$"
+)
 MANIFESTS = {
     "pyproject.toml": "project",
     "manager/Cargo.toml": "package",
@@ -60,7 +65,9 @@ def git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
 def check(root: Path, tag: str, main_ref: str) -> dict[str, str]:
     match = TAG.match(tag)
     if not match:
-        raise ReleaseError(f"tag {tag!r} is not vX.Y.Z, vX.Y.Z-dev, or vX.Y.Z-dev.N")
+        raise ReleaseError(
+            f"tag {tag!r} is not vX.Y.Z, vX.Y.Z-dev, vX.Y.Z-dev.N, or vX.Y.Z-rc.N"
+        )
     version = ".".join(match.group(i) for i in (1, 2, 3))
 
     mismatched = [

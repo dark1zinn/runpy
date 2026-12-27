@@ -896,11 +896,12 @@ tokens exist. Consumers install from the tag (see the
 | Tag | Kind | Manifest version |
 | --- | --- | --- |
 | `vX.Y.Z` | Release | `X.Y.Z` |
-| `vX.Y.Z-dev`, `vX.Y.Z-dev.N` | Pre-release | `X.Y.Z` (the same base) |
+| `vX.Y.Z-dev`, `vX.Y.Z-dev.N` | Development pre-release | `X.Y.Z` (the same base) |
+| `vX.Y.Z-rc.N` | Release candidate (pre-release) | `X.Y.Z` (the same base) |
 
 The root `pyproject.toml`, `manager/Cargo.toml`, and `worker/pyproject.toml`
 must all declare `X.Y.Z`; pre-releases share the base version by policy
-instead of encoding `-dev` in the manifests. To release:
+instead of encoding the suffix in the manifests. To release:
 
 1. Set the three manifest versions to `X.Y.Z` (refresh `Cargo.lock` and
    `uv.lock`), record breaking changes in the [migration guide](migration.md),
@@ -908,8 +909,8 @@ instead of encoding `-dev` in the manifests. To release:
 2. Tag a commit on `main` and push the tag:
 
    ```bash
-   git tag v0.3.0-dev.1 <commit-on-main>
-   git push origin v0.3.0-dev.1
+   git tag v0.3.0-rc.1 <commit-on-main>
+   git push origin v0.3.0-rc.1
    ```
 
 `release.yml` runs for every `v*` tag. Its `verify` job runs

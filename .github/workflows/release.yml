@@ -1,6 +1,7 @@
 name: Release
 
-# Source-only releases for vX.Y.Z (stable) and vX.Y.Z-dev[.N] (prerelease).
+# Source-only releases for vX.Y.Z (stable), and vX.Y.Z-dev[.N] and
+# vX.Y.Z-rc.N (prereleases).
 # Every tag starting with "v" triggers this workflow so that malformed tags
 # fail visibly instead of being ignored. No artifacts are attached and no
 # registry is published to.

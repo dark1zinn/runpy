@@ -74,7 +74,12 @@ def release_check(repo: Path, tag: str) -> subprocess.CompletedProcess[str]:
 
 @pytest.mark.parametrize(
     ("tag", "prerelease"),
-    [("v0.1.0", "false"), ("v0.1.0-dev", "true"), ("v0.1.0-dev.3", "true")],
+    [
+        ("v0.1.0", "false"),
+        ("v0.1.0-dev", "true"),
+        ("v0.1.0-dev.3", "true"),
+        ("v0.1.0-rc.1", "true"),
+    ],
 )
 def test_well_formed_tags_on_main_pass(repo, tag, prerelease):
     git(repo, "tag", tag)
@@ -94,7 +99,9 @@ def test_tags_on_older_main_commits_pass(repo):
     [
         "v0.1",
         "0.1.0",
-        "v0.1.0-rc.1",
+        "v0.1.0-rc",
+        "v0.1.0-rc1",
+        "v0.1.0-rc.01",
         "v01.1.0",
         "v0.1.0-dev1",
         "v0.1.0-dev.01",
