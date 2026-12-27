@@ -275,7 +275,7 @@ fn build_outside_a_tokio_runtime_is_rejected() {
     let tmp = TempDir::new().unwrap();
     let uv = fake_uv(&tmp);
     let scripts = scripts_dir(&tmp, &[]);
-    let mut build = Box::pin(Manager::builder(&scripts).uv_path(&uv).build());
+    let mut build = std::pin::pin!(Manager::builder(&scripts).uv_path(&uv).build());
     let mut context = Context::from_waker(Waker::noop());
     match build.as_mut().poll(&mut context) {
         Poll::Ready(Err(RunpyError::InvalidConfig(message))) => {
