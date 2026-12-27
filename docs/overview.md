@@ -16,8 +16,8 @@ The workspace contains two packages:
 
 Every worker is a PEP 723 script started through `uv`. Rust and Python exchange
 length-prefixed JSON over a per-worker Unix domain socket. The implementation
-therefore targets Unix-like systems; the public manager currently uses Tokio's
-`UnixListener` directly.
+therefore targets Unix-like systems: Linux is supported, and macOS support is
+[experimental](installation.md#platform-support).
 
 `runpy` and `runpyrs` are currently installed from this Git repository rather
 than crates.io or PyPI. See the [Python package guide](../worker/README.md) for
@@ -832,12 +832,15 @@ unless all gates succeeded, so skipped or cancelled gates cannot pass.
 
 | Gate | Platforms |
 | --- | --- |
-| Rust fmt, Clippy, tests (parallel), docs with warnings denied | Linux: Rust 1.95.0 and stable; macOS: stable |
-| Real uv integration and playground | Linux and macOS × Python 3.10 and 3.14 |
+| Rust fmt, Clippy, tests (parallel), docs with warnings denied | Linux: Rust 1.95.0 and stable |
+| Real uv integration and playground | Linux × Python 3.10 and 3.14 |
 | Ruff, mypy strict, pytest, doctests, Markdown, hook tests | Linux × Python 3.10–3.14 |
 | `scripts/package-smoke.sh` | Linux |
 | actionlint | Linux |
 | cargo-deny licenses, bans, sources; suppression validity | Linux |
+
+No gate runs on macOS, where support is
+[experimental](installation.md#platform-support).
 
 The declared minimum Rust is `rust-version = "1.95"`. The development shell
 job (`dev-shell.yml`), the scheduled benchmarks, and the advisory audit are

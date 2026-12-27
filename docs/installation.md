@@ -14,7 +14,7 @@ For architecture, lifecycle, protocol, and operations details, see the
 
 ## Prerequisites
 
-- A Unix-like operating system with Unix domain sockets.
+- Linux, or macOS with [experimental support](#platform-support).
 - Rust and Cargo.
 - `uv` available on `PATH`, or at a path supplied to
   `Manager::builder(...).uv_path(...)`.
@@ -25,6 +25,16 @@ Developing this repository requires uv 0.10 or newer (see
 [Contributor setup](#contributor-setup)). At runtime, Runpy executes the
 configured binary with `uv --version` and requires a successful exit status;
 it does not parse or compare the reported version.
+
+### Platform support
+
+| Platform | Status |
+| --- | --- |
+| Linux | Supported; every change is tested in CI on x86_64. |
+| macOS | Experimental: expected to work, but not tested in CI, so it can break between releases. |
+
+Windows is not supported, because Runpy requires Unix domain sockets and
+process groups.
 
 ## Install the Rust crate
 
@@ -168,7 +178,7 @@ uv, git, gh, and actionlint. With direnv, `.envrc` enters that shell, runs
 `.venv`; it re-runs when `pyproject.toml`, `worker/pyproject.toml`, or
 `uv.lock` change. `nix flake check` verifies the shell's tool versions on the
 host system. Shells evaluate for x86_64/aarch64 Linux and macOS; CI executes
-them on x86_64 Linux and Apple Silicon macOS only.
+only the x86_64 Linux shell.
 
 **uv only.** Install Rust 1.95.0 or newer and uv 0.10 or newer, then:
 

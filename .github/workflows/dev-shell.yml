@@ -1,7 +1,7 @@
 name: Development shell
 
-# Executes the Nix development shell natively; other systems in flake.nix
-# are evaluated only.
+# Executes the Nix development shell on x86_64 Linux; the other systems in
+# flake.nix are evaluated only.
 on:
   pull_request:
     paths:
@@ -22,12 +22,8 @@ permissions:
 
 jobs:
   shell:
-    name: Nix shell (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    name: Nix shell
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - name: Checkout repository

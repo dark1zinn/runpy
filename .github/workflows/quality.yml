@@ -1,7 +1,8 @@
 name: Quality
 
 # Every correctness gate, callable from CI and the release workflows. There
-# are no path filters: cross-language integration always runs.
+# are no path filters: cross-language integration always runs. Linux only:
+# macOS support is experimental and not covered by CI.
 on:
   workflow_call:
 
@@ -44,18 +45,12 @@ jobs:
         run: cargo deny --locked check bans licenses sources
 
   rust:
-    name: Rust ${{ matrix.rust }} (${{ matrix.os }})
+    name: Rust ${{ matrix.rust }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            rust: 1.95.0
-          - os: ubuntu-latest
-            rust: stable
-          - os: macos-latest
-            rust: stable
-    runs-on: ${{ matrix.os }}
+        rust: [1.95.0, stable]
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - name: Checkout repository
@@ -84,13 +79,12 @@ jobs:
         run: cargo rustdoc -p runpy --locked -- -D warnings -D missing-docs
 
   integration:
-    name: Integration (${{ matrix.os }}, Python ${{ matrix.python }})
+    name: Integration (Python ${{ matrix.python }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
         python: ["3.10", "3.14"]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       UV_PYTHON: ${{ matrix.python }}

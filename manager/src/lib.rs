@@ -5,6 +5,8 @@
 //! attributed stdout/stderr capture. The companion `runpyrs` Python package
 //! supplies the worker receive loop.
 //!
+//! Linux is supported. macOS support is experimental and not tested in CI.
+//!
 //! ## Runtime model
 //!
 //! [`Manager`] is the composition root. It validates `uv` and a scripts

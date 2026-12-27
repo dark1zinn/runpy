@@ -13,8 +13,7 @@
     { self, ... }@inputs:
 
     let
-      # Shells evaluate for all four systems; CI executes them natively on
-      # x86_64 Linux and Apple Silicon macOS only.
+      # Shells evaluate for all four systems; CI executes only x86_64 Linux.
       supportedSystems = [
         "x86_64-linux"
         "aarch64-linux"

@@ -13,6 +13,9 @@ the script's declared Python version and dependencies.
 Both packages are currently installed from this Git repository; they are not
 published to crates.io or PyPI.
 
+Linux is supported. macOS support is experimental and not tested in CI; see
+[platform support](docs/installation.md#platform-support).
+
 ## Why Runpy?
 
 Use Rust for orchestration and Python for task-specific code such as scraping,
@@ -213,7 +216,7 @@ uv run --frozen --all-packages pytest worker/tests tests/docs tests/hooks tests/
 uv run --frozen --all-packages --isolated --python 3.10 pytest worker/tests
 ```
 
-CI runs these on the platform matrix described in the
+CI runs these on Linux with the version matrix described in the
 [overview](docs/overview.md#continuous-integration), plus
 `scripts/package-smoke.sh`.
 
