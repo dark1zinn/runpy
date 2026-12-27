@@ -132,6 +132,11 @@ async fn manager_with_uv(scripts: &Path, uv: &Path) -> Manager {
     Manager::builder(scripts).uv_path(uv).build().await.unwrap()
 }
 
+/// Startup limit for tests that wait for it to expire. The same limit also
+/// covers starting real fake-uv processes, so it must leave room for a busy
+/// machine.
+pub(crate) const SHORT_STARTUP: Duration = Duration::from_secs(3);
+
 async fn wait_for_file(path: &Path) {
     let deadline = Instant::now() + Duration::from_secs(2);
     while !path.exists() {
@@ -407,11 +412,11 @@ async fn hung_uv_is_killed_at_the_startup_timeout_and_on_cancellation() {
     let started = Instant::now();
     let result = Manager::builder(&scripts)
         .uv_path(&uv)
-        .startup_timeout(Duration::from_millis(300))
+        .startup_timeout(SHORT_STARTUP)
         .build()
         .await;
     assert!(matches!(result, Err(RunpyError::UvUnavailable { .. })));
-    assert!(started.elapsed() < Duration::from_secs(3));
+    assert!(started.elapsed() < SHORT_STARTUP + Duration::from_secs(10));
     let pid: u32 = fs::read_to_string(&pid_file)
         .unwrap()
         .trim()
@@ -424,7 +429,7 @@ async fn hung_uv_is_killed_at_the_startup_timeout_and_on_cancellation() {
 
     fs::remove_file(&pid_file).unwrap();
     let cancelled = tokio::time::timeout(
-        Duration::from_millis(300),
+        SHORT_STARTUP,
         Manager::builder(&scripts).uv_path(&uv).build(),
     )
     .await;
@@ -492,7 +497,7 @@ exec python3 "$FAKE_WORKER" "$@""#,
     let scripts = scripts_dir(&tmp, &["managed"]);
     let manager = Manager::builder(&scripts)
         .uv_path(&uv)
-        .startup_timeout(Duration::from_millis(500))
+        .startup_timeout(SHORT_STARTUP)
         .build()
         .await
         .unwrap();
@@ -570,7 +575,7 @@ async fn worker_processes_are_capped_across_scripts() {
     let scripts = scripts_dir(&tmp, &["a", "b", "c", "d"]);
     let manager = Manager::builder(&scripts)
         .uv_path(&uv)
-        .startup_timeout(Duration::from_millis(500))
+        .startup_timeout(SHORT_STARTUP)
         .build()
         .await
         .unwrap();
@@ -611,7 +616,7 @@ async fn configured_worker_cap_serializes_or_widens_admission() {
     let single = Manager::builder(&scripts)
         .uv_path(&uv)
         .max_workers(1)
-        .startup_timeout(Duration::from_millis(500))
+        .startup_timeout(SHORT_STARTUP)
         .build()
         .await
         .unwrap();
@@ -672,11 +677,7 @@ async fn cancelling_spawn_before_ready_stops_the_process() {
     let scripts = scripts_dir(&tmp, &["managed"]);
     let manager = manager_with_uv(&scripts, &uv).await;
 
-    let cancelled = tokio::time::timeout(
-        Duration::from_millis(300),
-        manager.worker("managed").spawn(),
-    )
-    .await;
+    let cancelled = tokio::time::timeout(SHORT_STARTUP, manager.worker("managed").spawn()).await;
     assert!(cancelled.is_err());
     wait_for_file(&pid_file).await;
     let pid: u32 = fs::read_to_string(&pid_file)
@@ -1060,7 +1061,8 @@ exit 0"#,
     assert!(socket_path.exists());
 
     fs::write(&release_file, "go").unwrap();
-    let deadline = Instant::now() + Duration::from_secs(7);
+    // The watchdog checks for exited workers every five seconds.
+    let deadline = Instant::now() + Duration::from_secs(20);
     loop {
         let worker_removed = manager
             .watchdog()

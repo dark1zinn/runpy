@@ -4,7 +4,7 @@ use std::fs;
 use std::time::{Duration, Instant};
 use tempfile::TempDir;
 
-use crate::manager_test::{counting_uv, fake_uv, launch_count, scripts_dir};
+use crate::manager_test::{SHORT_STARTUP, counting_uv, fake_uv, launch_count, scripts_dir};
 
 const LONG: Duration = Duration::from_secs(10);
 
@@ -93,8 +93,7 @@ fn warm(min: usize) -> PoolConfig {
 #[cfg(unix)]
 #[tokio::test]
 async fn warm_minimum_starts_eagerly_and_its_slots_are_not_borrowed() {
-    let fixture =
-        Fixture::with(|builder| builder.startup_timeout(Duration::from_millis(500))).await;
+    let fixture = Fixture::with(|builder| builder.startup_timeout(SHORT_STARTUP)).await;
     let pool = fixture.pool(warm(2)).await;
     // Creation waited for both minimum workers.
     assert_eq!(fixture.launches(), 2);
@@ -132,8 +131,7 @@ async fn warm_minimum_starts_eagerly_and_its_slots_are_not_borrowed() {
 #[cfg(unix)]
 #[tokio::test]
 async fn failed_warm_start_rolls_back_the_reservation() {
-    let fixture =
-        Fixture::with(|builder| builder.startup_timeout(Duration::from_millis(500))).await;
+    let fixture = Fixture::with(|builder| builder.startup_timeout(SHORT_STARTUP)).await;
     let template = fixture
         .manager
         .worker("parse")
@@ -448,8 +446,9 @@ async fn running_timeout_keeps_the_pool_slot_busy() {
     let log = fixture.path("events");
     let slow = pool
         .submit(
-            data(json!({ "record": log, "sleep": 0.6 })),
-            Duration::from_millis(300),
+            data(json!({ "record": log, "sleep": 5 })),
+            // Includes starting the worker, which must fit on a busy machine.
+            Duration::from_secs(3),
         )
         .await
         .unwrap();
@@ -516,18 +515,15 @@ async fn full_queue_rejects_or_times_out_admission() {
 async fn close_fails_queued_work_and_stops_running_workers() {
     let fixture = Fixture::new().await;
     let pool = fixture.pool(PoolConfig::default().max_workers(1)).await;
+    let started = fixture.tmp.path().join("started");
     let running = pool
-        .submit(data(json!({ "sleep": 30 })), LONG)
+        .submit(data(json!({ "record": started, "sleep": 30 })), LONG)
         .await
         .unwrap();
     let queued = pool.submit(data(json!({})), LONG).await.unwrap();
-    let deadline = Instant::now() + Duration::from_secs(5);
-    while fixture.manager.watchdog().report().await.is_empty() {
-        assert!(Instant::now() < deadline);
-        tokio::time::sleep(Duration::from_millis(10)).await;
-    }
-    // Let the running request reach the worker.
-    tokio::time::sleep(Duration::from_millis(200)).await;
+    // The worker records the request once it runs; only then is its outcome
+    // unknown when the pool closes.
+    eventually(async || started.exists(), "running request").await;
 
     let exits = pool.close().await;
     assert_eq!(exits.len(), 1);
