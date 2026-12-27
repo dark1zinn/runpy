@@ -30,13 +30,13 @@ async fn check_integrity_reports_runtime_changes_after_build() {
         .unwrap();
     manager.check_integrity().await.unwrap();
 
-    fs::write(&uv, "#!/bin/sh\nexit 7\n").unwrap();
+    write_fake_uv(&tmp, "#!/bin/sh\nexit 7\n");
     assert!(matches!(
         manager.check_integrity().await,
         Err(RunpyError::UvUnavailable { .. })
     ));
 
-    fs::write(&uv, "#!/bin/sh\nexit 0\n").unwrap();
+    write_fake_uv(&tmp, "#!/bin/sh\nexit 0\n");
     fs::remove_dir_all(&scripts).unwrap();
     match manager.check_integrity().await {
         Err(RunpyError::ScriptsDirectory { path, .. }) => assert_eq!(path, scripts),
