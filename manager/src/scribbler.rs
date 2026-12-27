@@ -24,10 +24,15 @@
 //! # }
 //! ```
 
-use chrono::Local;
+use jiff::ZonedDateTime;
 use std::env;
 use std::fmt;
 use std::io::Write;
+
+/// Current local wall-clock time as `HH:MM:SS.mmm`.
+fn timestamp() -> impl fmt::Display {
+    ZonedDateTime::now().strftime("%H:%M:%S%.3f")
+}
 
 /// Write one diagnostic line to stderr.
 ///
@@ -186,7 +191,7 @@ impl Scribbler {
             return;
         }
 
-        let timestamp = Local::now().format("%H:%M:%S%.3f");
+        let timestamp = timestamp();
         let prefix = level.prefix();
 
         if self.use_colors {
@@ -331,7 +336,7 @@ impl Scribbler {
     /// ```
     pub fn success(&self, message: &str) {
         if self.should_log(LogLevel::Info) {
-            let timestamp = Local::now().format("%H:%M:%S%.3f");
+            let timestamp = timestamp();
             if self.use_colors {
                 write_line(format_args!(
                     "{DIM}{}{RESET} {BOLD}{GREEN}  ✓  {RESET} {}",
@@ -352,7 +357,7 @@ impl Scribbler {
     /// ```
     pub fn step(&self, step: u32, message: &str) {
         if self.should_log(LogLevel::Info) {
-            let timestamp = Local::now().format("%H:%M:%S%.3f");
+            let timestamp = timestamp();
             if self.use_colors {
                 write_line(format_args!(
                     "{DIM}{}{RESET} {BOLD}{CYAN}[{:>2}]{RESET} {}",
